@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover, shrink-to-fit=no">
+    <title>تحدي العدد | مستر أحمد السمرى</title>
+    
+    <!-- أيقونات التطبيق -->
+    <link rel="icon" type="image/png" href="https://i.ibb.co/wNzXD83n/1775910767553.png">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/wNzXD83n/1775910767553.png">
+    
+    <!-- تعريف التطبيق كـ PWA -->
+    <link rel="manifest" href="data:application/manifest+json,{name:'تحدي العدد - مستر أحمد السمرى',short_name:'تحدي العدد',description:'لعبة تعليمية في قواعد العدد والمعدود',start_url:'.',display:'standalone',orientation:'portrait',background_color:'%230f1a2a',theme_color:'%23D4AF37',icons:[{src:'https://i.ibb.co/wNzXD83n/1775910767553.png',sizes:'512x512',type:'image/png'}]}">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#D4AF37">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap');
+        :root{--gold:#D4AF37;--blue:#0f1a2a;--white:#fff;--green:#2ecc71;--red:#e74c3c;--heart:#ff4d4d;--dark:rgba(0,0,0,0.5);}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{
+            font-family:'Cairo',sans-serif;
+            background:linear-gradient(145deg, #0a111f 0%, #0f1a2a 100%);
+            color:var(--white);
+            text-align:center;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            padding:8px;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            touch-action: pan-y;
+        }
+        .box{
+            max-width:98%;
+            width:100%;
+            margin:auto;
+            background:rgba(255,255,255,0.03);
+            border:2px solid var(--gold);
+            border-radius:20px;
+            padding:15px 12px;
+            backdrop-filter:blur(4px);
+            box-shadow:0 10px 30px rgba(0,0,0,0.7);
+        }
+        .btn{
+            background:var(--gold);
+            border:none;
+            padding:14px 18px;
+            font-size:18px;
+            font-weight:bold;
+            border-radius:40px;
+            cursor:pointer;
+            color:var(--blue);
+            transition:0.2s;
+            box-shadow:0 4px 8px rgba(0,0,0,0.3);
+            border:1px solid #ffe28c;
+            margin:4px;
+        }
+        .btn:hover{transform:scale(1.02);background:#e5b83b;}
+        .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+        .btn.small{padding:10px 14px;font-size:14px;}
+        .btn.active-mode{background:#b8860b; border-color:#fff;}
+        .opt{
+            background:rgba(255,255,255,0.08);
+            border:1.5px solid var(--gold);
+            padding:16px 12px;
+            margin-top:10px;
+            width:100%;
+            border-radius:14px;
+            color:white;
+            font-size:16px;
+            text-align:center;
+            transition:0.2s;
+            cursor:pointer;
+        }
+        .opt:hover:not(:disabled){background:rgba(255,215,0,0.15);}
+        .opt.correct{background:var(--green)!important;border-color:white}
+        .opt.wrong{background:var(--red)!important;border-color:white}
+        .stats{
+            display:flex;
+            justify-content:space-between;
+            color:var(--gold);
+            font-weight:bold;
+            font-size:16px;
+            margin-bottom:10px;
+            flex-wrap:wrap;
+            gap:5px;
+        }
+        .lives{display:flex;align-items:center;gap:6px;}
+        .timer-box{
+            background:rgba(0,0,0,0.4);
+            padding:4px 10px;
+            border-radius:30px;
+            border:1px solid var(--gold);
+            font-weight:bold;
+        }
+        .progress{
+            height:10px;
+            background:#1e2f44;
+            border-radius:10px;
+            margin:10px 0;
+            overflow:hidden;
+        }
+        .bar{height:100%;background:var(--gold);width:0%}
+        #q{margin:10px 0;line-height:1.5;min-height:60px;font-size:18px;font-weight:600;}
+        #msg{min-height:50px;margin:15px 0;font-weight:bold;font-size:17px}
+        #tf-container{display:flex;gap:10px;justify-content:center;margin:15px 0}
+        .tf-btn{
+            flex:1;
+            padding:18px 12px;
+            font-size:20px;
+            font-weight:bold;
+            border-radius:50px;
+            border:none;
+            cursor:pointer;
+            background:#2c3e50;
+            color:white;
+            border:2px solid var(--gold);
+        }
+        footer{margin-top:20px;padding:10px;border-top:1px solid var(--gold);color:#ccc;font-size:14px;}
+        #end h2{color:var(--gold)}
+        #stars{font-size:24px;margin:10px 0}
+        #countdown-screen{
+            position:fixed;top:0;left:0;right:0;bottom:0;
+            background:var(--blue);
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            z-index:1000;
+        }
+        .countdown-logo{
+            width:120px;
+            height:120px;
+            border-radius:50%;
+            border:4px solid var(--gold);
+            box-shadow:0 0 30px var(--gold);
+            margin-bottom:15px;
+        }
+        .countdown-name{
+            font-family:'Amiri',serif;
+            font-size:32px;
+            font-weight:bold;
+            background:linear-gradient(135deg, #f9d423 0%, #fdaa33 50%, #D4AF37 100%);
+            -webkit-background-clip:text;
+            background-clip:text;
+            color:transparent;
+            text-shadow:0 0 15px #b8860b;
+            margin-bottom:20px;
+        }
+        .countdown-number{
+            font-size:150px;
+            font-weight:bold;
+            color:var(--gold);
+            text-shadow:0 0 50px gold;
+            animation:pulse 1s infinite;
+        }
+        @keyframes pulse{0%{opacity:0.7;transform:scale(0.9)}50%{opacity:1;transform:scale(1.1)}100%{opacity:0.7;transform:scale(0.9)}}
+        .checkbox-label{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            margin:10px 0;
+            font-size:16px;
+        }
+        .checkbox-label input{width:18px;height:18px;accent-color:var(--gold);}
+        #timerDisplay{font-size:20px;margin:5px 0;}
+        .difficulty-select{display:flex;gap:8px;justify-content:center;margin:10px 0;}
+        .difficulty-btn{padding:8px 14px;border-radius:20px;background:#2c3e50;color:white;border:1px solid var(--gold);cursor:pointer;font-size:14px;}
+        .difficulty-btn.active{background:var(--gold);color:var(--blue);}
+        .teacher-panel{
+            max-height:60vh;
+            overflow-y:auto;
+            text-align:right;
+            background:rgba(0,0,0,0.7);
+            padding:12px;
+            border-radius:16px;
+            margin-top:12px;
+        }
+        .teacher-panel p{border-bottom:1px solid #444;padding:8px 0;}
+        .hall-of-fame{background:rgba(0,0,0,0.5);border-radius:16px;padding:8px;margin:10px 0;}
+        .skip-btn{background:#ff9800;border-color:#ffb74d;}
+        
+        /* نافذة الصورة المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            max-width: 95%;
+            max-height: 95%;
+            border: 4px solid var(--gold);
+            border-radius: 20px;
+            box-shadow: 0 0 40px gold;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: var(--gold);
+            font-size: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close-modal:hover { color: #fff; text-shadow: 0 0 20px gold; }
+        
+        /* أيقونة كتم الصوت */
+        .sound-toggle{
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 500;
+            font-size: 22px;
+            color: var(--gold);
+        }
+        
+        /* ركن المستر */
+        .master-corner{
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            z-index: 500;
+            color: var(--gold);
+            font-weight: bold;
+        }
+        .master-message{
+            position: fixed;
+            bottom: 70px;
+            right: 15px;
+            background: var(--blue);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 12px 18px;
+            max-width: 220px;
+            color: white;
+            font-size: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            z-index: 501;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- أيقونة كتم الصوت -->
+<div class="sound-toggle" id="soundToggle" onclick="window.toggleSound()">🔊</div>
+
+<!-- ركن المستر -->
+<div class="master-corner" onclick="window.showMasterMessage()">
+    <span>🧔🏻 مستر أحمد</span>
+</div>
+<div class="master-message" id="masterMessage">بالتركيز توصل للقمة!</div>
+
+<div class="box">
+    <!-- شاشة البداية -->
+    <div id="start">
+        <h2 style="font-size:24px;">📖 تحدي العدد في القرآن واللغة</h2>
+        <p style="font-size:16px;margin:8px 0">111 سؤالاً - الأضواء والامتحان للصف الثاني الإعدادي</p>
+        
+        <!-- زر مراجعة القواعد -->
+        <button class="btn small" style="background:#2c3e50; color:white;" onclick="window.openRulesModal()">📚 مراجعة قواعد العدد</button>
+        
+        <!-- اختيار وضع اللعب -->
+        <div style="margin:15px 0;">
+            <p style="margin-bottom:8px;">اختر وضع التحدي:</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn small active-mode" id="fullChallengeBtn" onclick="window.setGameMode('full')">🏆 التحدي الكامل (111)</button>
+                <button class="btn small" id="quickChallengeBtn" onclick="window.setGameMode('quick')">⚡ تحدي سريع (30)</button>
+                <button class="btn small" id="friendChallengeBtn" onclick="window.setGameMode('friend')">👥 تحدي الصديق</button>
+            </div>
+        </div>
+        
+        <!-- خيارات البدء -->
+        <div class="checkbox-label">
+            <input type="checkbox" id="timerCheckbox">
+            <label for="timerCheckbox">⏱️ تفعيل المؤقت الزمني</label>
+        </div>
+        <div id="difficultyContainer" style="display:none;">
+            <p style="margin:5px 0">اختر مستوى الصعوبة:</p>
+            <div class="difficulty-select">
+                <button class="difficulty-btn active" data-time="30">سهل (30ث)</button>
+                <button class="difficulty-btn" data-time="20">متوسط (20ث)</button>
+                <button class="difficulty-btn" data-time="10">صعب (10ث)</button>
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn" onclick="window.startCountdown()">ابدأ التحدي 🚀</button>
+            <button class="btn small" onclick="window.shuffleQuestions()">🔀 خلط الأسئلة</button>
+        </div>
+        <button class="btn small" style="background:#3a4a5a;color:white;" onclick="window.toggleTeacherPanel()">📋 وضع المراجعة (المعلم)</button>
+        
+        <!-- لوحة الشرف -->
+        <div class="hall-of-fame" id="hallOfFame">
+            <span style="color:var(--gold);">🏆 لوحة الشرف</span>
+            <div id="leaderboardList" style="font-size:14px;margin-top:5px;"></div>
+        </div>
+        
+        <!-- لوحة المعلم المخفية -->
+        <div id="teacherPanel" style="display:none;" class="teacher-panel"></div>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="game" style="display:none">
+        <div class="stats">
+            <span>📌 سؤال: <span id="qnum">1</span>/<span id="totalQ">111</span></span>
+            <div class="lives">
+                <span>❤️</span>
+                <span id="heartsDisplay">❤️❤️❤️</span>
+            </div>
+            <span>⭐ نقاط: <span id="score">0</span></span>
+        </div>
+        <!-- مؤشر اللاعب في وضع الصديق -->
+        <div id="playerTurnIndicator" style="display:none; background:var(--gold); color:var(--blue); padding:5px; border-radius:20px; margin:5px 0; font-weight:bold;">دور اللاعب 1</div>
+        <div id="timerContainer" style="display:none; margin:8px 0;">
+            <div style="display:flex; justify-content:space-between;">
+                <span>⏳ الوقت المتبقي:</span>
+                <span id="timerDisplay" class="timer-box">20</span>
+            </div>
+            <div class="progress" style="height:6px;"><div id="timerBar" class="bar" style="width:100%; background:#3498db;"></div></div>
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <h3 id="q"></h3>
+        <div id="opts"></div>
+        <div id="tf-container" style="display:none">
+            <button class="tf-btn" id="btnTrue" onclick="window.checkTF(true)">✅ صواب</button>
+            <button class="tf-btn" id="btnFalse" onclick="window.checkTF(false)">❌ خطأ</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn small skip-btn" id="skipBtn" onclick="window.skipQuestion()">⏭️ تخطي (يستهلك ❤️)</button>
+        </div>
+        <p id="msg"></p>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="end" style="display:none">
+        <h2>🏁 انتهى التحدي</h2>
+        <p style="font-size:20px">نتيجتك: <span id="final" style="color:var(--gold)"></span></p>
+        <div id="stars"></div>
+        <div id="achievementsEarned" style="margin:15px 0;"></div>
+        <div id="gameStats" style="text-align:right; background:rgba(0,0,0,0.3); padding:10px; border-radius:12px; margin:15px 0; font-size:14px;"></div>
+        <input type="text" id="playerNameInput" placeholder="أدخل اسمك للوحة الشرف" style="padding:10px; border-radius:20px; border:none; width:80%; margin:10px 0; text-align:center;">
+        <button class="btn small" onclick="window.saveScoreToLeaderboard()">💾 حفظ النتيجة</button>
+        <button class="btn small" onclick="window.shareResult()">📤 مشاركة النتيجة</button>
+        <button class="btn" onclick="window.resetToStart()">🔄 العب مجدداً</button>
+    </div>
+</div>
+
+<!-- نافذة عرض صورة القواعد -->
+<div id="rulesModal" class="modal" onclick="window.closeRulesModal()">
+    <span class="close-modal" onclick="window.closeRulesModal()">&times;</span>
+    <img class="modal-content" id="rulesImage" src="https://i.ibb.co/9H8TDcQd/1997.jpg" alt="قواعد العدد">
+</div>
+
+<footer>تم التطوير بواسطة: مستر أحمد السمرى © 2025</footer>
+
+<script>
+(function(){
+    // ========== بنك الأسئلة المصحح (111 سؤالاً) ==========
+   const originalQuestions = [
+    // 1
+    {type:'mcq',q:"العدد (19) يكتب هكذا مع كلمة (طالباً):",o:["تسعة عشر طالباً","تسع عشرة طالباً","تسعة عشرة طالباً","تسع عشر طالباً"],a:0},
+    // 2
+    {type:'tf',q:"العدد (80) يعرب إعراب جمع المذكر السالم. (صواب أم خطأ)",a:!0,exp:"صواب؛ لأن ألفاظ العقود ملحقة بجمع المذكر السالم، ترفع بالواو وتنصب وتجر بالياء."},
+    // 3
+    {type:'mcq',q:"تمييز العدد (ألف) في قولنا: 'قرأت ألف كتابٍ' هو:",o:["كتاباً (منصوب)","كتابٍ (مجرور)","كتابُ (مرفوع)","كتبٍ (جمع مجرور)"],a:1},
+    // 4
+    {type:'tf',q:"العدد (5) يخالف المعدود في التذكير والتأنيث. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: خمسة رجال، خمس نساء."},
+    // 5
+    {type:'mcq',q:"ما إعراب كلمة (رجلٍ) في: 'جاء ثلاثةُ رجالٍ'؟",o:["تمييز مجرور","فاعل مرفوع","مضاف إليه مجرور","مفعول به منصوب"],a:2},
+    // 6
+    {type:'mcq',q:"الصيغة الصحيحة للعدد (14) مع (قصة):",o:["أربعة عشر قصةً","أربع عشرة قصةً","أربع عشر قصةً","أربعة عشرة قصةً"],a:1},
+    // 7
+    {type:'tf',q:"العدد (100) تمييزه مفرد مجرور. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: مئةُ كتابٍ."},
+    // 8
+    {type:'mcq',q:"'في المكتبة 70 روايةً'. العدد (70) يُعرب:",o:["مفعول به منصوب بالياء","مبتدأ مرفوع بالواو","فاعل مرفوع بالواو","خبر مرفوع بالواو"],a:1},
+    // 9
+    {type:'tf',q:"العددان (1،2) يطابقان المعدود دائماً. (صواب أم خطأ)",a:!0,exp:"صواب؛ واحد واثنان يوافقان المعدود."},
+    // 10
+    {type:'mcq',q:"قال تعالى: (وَلَبِثُوا فِي كَهْفِهِمْ ثَلَاثَ مِائَةٍ سِنِينَ). ما إعراب (سِنِينَ)؟",o:["تمييز منصوب","بدل","مضاف إليه مجرور","مفعول فيه"],a:1,exp:"كلمة (سنين) هنا بدل من العدد (ثلاث مائة)، وتمييز (مائة) الحقيقي محذوف تقديره (سنة)."},
+    // 11
+    {type:'tf',q:"حلَّقت في السماء إحدى عشرة طائرة. العدد مبني على فتح الجزأين. (صواب أم خطأ)",a:!0,exp:"صواب؛ الأعداد المركبة (11-19) مبنية على فتح الجزأين."},
+    // 12
+    {type:'tf',q:"«عواقب ...... طالباً على تقصيرهم». العدد المناسب للفراغ: اثنان عشر. (صواب أم خطأ)",a:!1,exp:"خطأ؛ الصواب (اثنا عشر) بالألف؛ لأنه فاعل مرفوع، والجزءان يوافقان المعدود المذكر."},
+    // 13
+    {type:'tf',q:"كرَّمتُ خمسة عشر فائزاً. العدد مبني على فتح الجزأين في محل نصب مفعول به. (صواب أم خطأ)",a:!0,exp:"صواب؛ الأعداد المركبة مبنية على فتح الجزأين."},
+    // 14
+    {type:'tf',q:"العددان (واحد واثنان) لا يحتاجان إلى تمييز. (صواب أم خطأ)",a:!0,exp:"صواب؛ يكتفى بالمعدود."},
+    // 15
+    {type:'tf',q:"الأعداد من (3 إلى 10) تمييزها جمع مجرور. (صواب أم خطأ)",a:!0,exp:"صواب؛ تمييز الأعداد (3-10) جمع مجرور بالإضافة."},
+    // 16
+    {type:'tf',q:"ألفاظ العقود (20-90) تأتي بصيغة واحدة مع المذكر والمؤنث. (صواب أم خطأ)",a:!0,exp:"صواب؛ ألفاظ العقود لا تذكير فيها ولا تأنيث."},
+    // 17
+    {type:'tf',q:"قرأتُ ثلاثةَ كتبٍ. العدد (ثلاثة) معرب. (صواب أم خطأ)",a:!0,exp:"صواب؛ الأعداد من 3 إلى 10 تعرب حسب موقعها في الجملة بالحركات الظاهرة."},
+    // 18
+    {type:'tf',q:"مررتُ بعشرِ محطاتٍ. التمييز (محطاتٍ) مجرور بالإضافة. (صواب أم خطأ)",a:!0,exp:"صواب؛ تمييز الأعداد 3-10 مجرور."},
+    // 19
+    {type:'mcq',q:"أعطيتُ ...... جوائزَ.",o:["ثمانون","ثمانٍ","ثماني","ثمانية"],a:2,exp:"ثبتت الياء في (ثماني) لأنها مضافة والمعدود مؤنث، وهي في حالة نصب (مفعول به ثان)."},
+    // 20
+    {type:'mcq',q:"شاهدتُ ...... مسرحاً.",o:["ثلاثَ عشرةَ","ثلاثةَ عشرةَ","ثلاثَةَ عشرَ","ثلاثَ عشرَ"],a:2},
+    // 21
+    {type:'mcq',q:"في المطار ...... مسافرٍ.",o:["مئةَ","مئةُ","مئةٍ","مئاتُ"],a:1},
+    // 22
+    {type:'mcq',q:"في القصة ...... فصلاً.",o:["ستَّ عشرةَ","ستةَ عشرةَ","ستةَ عشرَ","ستَّ عشرَ"],a:2},
+    // 23
+    {type:'mcq',q:"استمعتُ إلى ...... من المذيعاتِ.",o:["ثمانون","ثماني","ثمانٍ","ثمانية"],a:2,exp:"حذفت الياء (ثمانٍ) لأنها غير مضافة، والمعدود مؤنث، وهي في حالة جر."},
+    // 24
+    {type:'mcq',q:"في السنة ...... شهراً.",o:["اثنتا عشرةَ","اثني عشرَ","اثنا عشرَ","اثنتي عشرةَ"],a:2},
+    // 25
+    {type:'mcq',q:"كافأتِ المديرةُ ...... طالبةً.",o:["الثانيَ عشرَ","الثانيةِ عشرةِ","الثانيةَ عشرةَ","الثانيِ عشرِ"],a:2},
+    // 26
+    {type:'mcq',q:"أكمل بـ: كرّمت اللجنة العلمية ...... طلاب.",o:["أربعاً","أربعةً","أربعة","أربع"],a:1},
+    // 27
+    {type:'mcq',q:"كافأ المعلم ...... من الطلاب.",o:["أربعاً","أربعةً","أربعة","أربع"],a:1},
+    // 28
+    {type:'mcq',q:"أشرف على حفل تكريم الطلاب عشرُ ......",o:["معلمين","معلمون","معلماتٍ","معلمات"],a:2},
+    // 29
+    {type:'mcq',q:"شهدتُ ...... أثراً تاريخياً.",o:["إحدى عشرةَ","أحدَ عشرةَ","أحدَ عشرَ","إحدى عشرَ"],a:2},
+    // 30
+    {type:'mcq',q:"قال تعالى: (فَانفَجَرَتْ مِنْهُ اثْنَتَا عَشْرَةَ عَيْنًا). كلمة (عَيْنًا) تُعرب:",o:["مفعول به","تمييز منصوب","فاعل","مضاف إليه"],a:1},
+    // 31
+    {type:'mcq',q:"قال تعالى: (سَخَّرَهَا عَلَيْهِمْ سَبْعَ لَيَالٍ...). إعراب (لَيَالٍ):",o:["ظرف زمان","تمييز منصوب","مضاف إليه مجرور","مفعول به"],a:2},
+    // 32
+    {type:'mcq',q:"قال تعالى: (إِنَّ عِدَّةَ الشُّهُورِ عِندَ اللَّهِ اثْنَا عَشَرَ شَهْرًا). (شَهْرًا) تعرب:",o:["خبر إن","مفعول به","تمييز منصوب","مضاف إليه"],a:2},
+    // 33
+    {type:'mcq',q:"قال تعالى: (وَوَاعَدْنَا مُوسَىٰ ثَلَاثِينَ لَيْلَةً...). (لَيْلَةً) تُعرب:",o:["حال","مفعول به ثان","تمييز منصوب","ظرف زمان"],a:2},
+    // 34
+    {type:'tf',q:"في قوله تعالى: (فَلَبِثَ فِيهِمْ أَلْفَ سَنَةٍ إِلَّا خَمْسِينَ عَامًا)، (عامًا) تمييز منصوب. (صواب أم خطأ)",a:!0,exp:"صواب؛ تمييز للخمسين."},
+    // 35
+    {type:'tf',q:"العدد (11) يطابق المعدود في التذكير والتأنيث دائماً. (صواب أم خطأ)",a:!0,exp:"صواب؛ العددان 11 و12 يطابقان المعدود في الجزأين."},
+    // 36
+    {type:'tf',q:"في قوله تعالى: (فَإِن كُنَّ نِسَاءً فَوْقَ اثْنَتَيْنِ)، (نساءً) تمييز منصوب. (صواب أم خطأ)",a:!1,exp:"خطأ؛ (نساءً) حال، والتمييز محذوف."},
+    // 37
+    {type:'tf',q:"العدد (8) يعامل معاملة الاسم المنقوص في حالة النصب. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: رأيتُ ثمانيَ طالباتٍ."},
+    // 38
+    {type:'tf',q:"تمييز الأعداد من (3-10) يكون جمعاً مجروراً بالإضافة. (صواب أم خطأ)",a:!0,exp:"صواب؛ تقول: ثلاثةُ رجالٍ، عشرُ بناتٍ."},
+    // 39
+    {type:'mcq',q:"ما الصيغة الصحيحة للعدد (18) مع (قصة)؟",o:["ثمانية عشر قصةً","ثماني عشرة قصةً","ثمان عشرة قصةً","ثماني عشر قصةً"],a:1},
+    // 40
+    {type:'mcq',q:"حضر 30 طالباً. تمييز العدد (30):",o:["جمع مجرور","مفرد مجرور","مفرد منصوب","جمع منصوب"],a:2},
+    // 41
+    {type:'mcq',q:"اشتريت 100 كتابٍ. كلمة (كتابٍ) تُعرب:",o:["مضاف إليه مجرور","تمييز منصوب","تمييز مجرور","مفعول به"],a:2},
+    // 42
+    {type:'mcq',q:"العدد (52) يُكتب هكذا:",o:["اثنان وخمسون","اثنتان وخمسون","اثنين وخمسين","اثنان وخمسين"],a:0},
+    // 43
+    {type:'mcq',q:"ما إعراب كلمة (عاماً) في: (ألف سنة إلا خمسين عاماً)؟",o:["مستثنى منصوب","مفعول به","تمييز منصوب","ظرف زمان"],a:2},
+    // 44
+    {type:'tf',q:"العدد (1) يذكر ويؤنث حسب المعدود. (صواب أم خطأ)",a:!1,exp:"خطأ؛ لا يحتاج لتمييز، بل هو صفة (واحد/واحدة)."},
+    // 45
+    {type:'tf',q:"العدد (1000) تمييزه مفرد منصوب. (صواب أم خطأ)",a:!1,exp:"خطأ؛ تمييز الألف مفرد مجرور (ألفُ كتابٍ)."},
+    // 46
+    {type:'tf',q:"نقول: قرأت تسعَ عشرةَ مقالةً. (صواب أم خطأ)",a:!0,exp:"صواب؛ لأن المعدود مؤنث."},
+    // 47
+    {type:'tf',q:"العدد (13) مبني على فتح الجزأين في محل إعرابي حسب موقعه. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: رأيتُ ثلاثةَ عشرَ رجلاً."},
+    // 48
+    {type:'tf',q:"في قوله تعالى: (إِنِّي رَأَيْتُ أَحَدَ عَشَرَ كَوْكَبًا)، (كوكبًا) تمييز منصوب. (صواب أم خطأ)",a:!0,exp:"صواب؛ تمييز العدد 11 منصوب."},
+    // 49
+    {type:'mcq',q:"قال تعالى: (وَاخْتَارَ مُوسَىٰ قَوْمَهُ سَبْعِينَ رَجُلًا). إعراب (رَجُلًا):",o:["مفعول به","حال","تمييز منصوب","مضاف إليه"],a:2},
+    // 50
+    {type:'mcq',q:"قال تعالى: (يَوْمَ يَكُونُ النَّاسُ كَالْفَرَاشِ الْمَبْثُوثِ) ما نوع العدد في الآية؟",o:["عدد كناية","عدد صريح","لا يوجد عدد","عدد ترتيبي"],a:2},
+    // 51
+    {type:'mcq',q:"العدد (200) تمييزه:",o:["مفرد منصوب","جمع مجرور","مفرد مجرور","جمع منصوب"],a:2},
+    // 52
+    {type:'mcq',q:"ما الصيغة الصحيحة للعدد (75) مع كلمة (سيارة)؟",o:["خمسة وسبعون سيارةً","خمس وسبعين سيارةً","خمس وسبعون سيارةً","خمسة وسبعين سيارةً"],a:2},
+    // 53
+    {type:'mcq',q:"العدد (0) حكمه:",o:["تمييزه مفرد منصوب","تمييزه جمع مجرور","لا تمييز له","يذكر ويؤنث"],a:2},
+    // 54
+    {type:'tf',q:"في قوله تعالى: (وَقَطَّعْنَاهُمُ اثْنَتَيْ عَشْرَةَ أَسْبَاطًا)، (أسباطًا) جمع تكسير. (صواب أم خطأ)",a:!0,exp:"صواب؛ (أسباطاً) جمع سبط، وهو تمييز منصوب."},
+    // 55
+    {type:'mcq',q:"عندي 999 كتاباً. الصيغة الصحيحة:",o:["تسعمئة وتسع وتسعون","تسع مئة وتسع وتسعون","تسع مئة وتسعة وتسعون","تسعمائة وتسعة وتسعون"],a:2},
+    // 56
+    {type:'tf',q:"العدد (2) يسمى (المثنى) ويغني عن العدد والتمييز. (صواب أم خطأ)",a:!0,exp:"صواب؛ تقول: رجلان اثنان."},
+    // 57
+    {type:'mcq',q:"قال تعالى: (لَّقَدْ كَفَرَ الَّذِينَ قَالُوا إِنَّ اللَّهَ ثَالِثُ ثَلَاثَةٍ). إعراب (ثالثُ):",o:["مضاف إليه","صفة","خبر إن مرفوع","بدل"],a:2},
+    // 58
+    {type:'tf',q:"القاعدة العامة: (1-2) يوافقان، (3-9) يخالفان، (11-99) تخالف الأولى وتوافق الثانية مع استثناء 11 و12 وألفاظ العقود. (صواب أم خطأ)",a:!0,exp:"صواب؛ هذه هي القاعدة العامة مع ملاحظة أن 11 و12 يطابقان في الجزأين، وألفاظ العقود لا تذكير فيها ولا تأنيث."},
+    // 59
+    {type:'mcq',q:"الكتابة الصحيحة للعدد (15 طالبةً):",o:["خمسةَ عشرَ طالبةً","خمسةَ عشرةَ طالبةً","خمسَ عشرةَ طالبةً","خمس عشر طالبةً"],a:2},
+    // 60
+    {type:'mcq',q:"ما إعراب كلمة 'حرفًا' في: 'في اللغة العربية ثمانٍ وعشرون حرفًا'؟",o:["مفعول به","خبر","تمييز منصوب","مضاف إليه"],a:2},
+    // 61
+    {type:'mcq',q:"العدد 'عشرين' في جملة 'كتب الشاعرُ عشرين قصيدةً' يُعرب:",o:["فاعل مرفوع بالواو","مبتدأ مرفوع بالواو","مفعول به منصوب بالياء","خبر مرفوع بالواو"],a:2},
+    // 62
+    {type:'mcq',q:"الصيغة الصحيحة لـ: (في الصف 9 طالبات) هي:",o:["في الصَّفِّ تسعةُ طالباتٍ","في الصَّفِّ تسعةِ طالباتٍ","في الصَّفِّ تسعُ طالباتٍ","في الصَّفِّ تسعةَ طالباتٍ"],a:2},
+    // 63
+    {type:'mcq',q:"الصيغة الصحيحة لـ: (قضى التلميذ في تعليمه 16 عامًا) هي:",o:["ستَّ عشرَ عامًا","ستَّ عشرةَ عامًا","ستَّةَ عشرَ عامًا","ستَّةَ عشرةَ عامًا"],a:2},
+    // 64
+    {type:'mcq',q:"تمييز العدد 'مئة' في جملة: 'قرأت كتابًا فيه مئةُ فائدةٍ' هو:",o:["فائدةً (منصوب)","فائدةُ (مرفوع)","فائدةٍ (مجرور)","فوائدَ (جمع)"],a:2},
+    // 65
+    {type:'mcq',q:"الكتابة الصحيحة للعدد (10) مع كلمة (ساعات) في جملة: 'درستُ ... ساعاتٍ' هي:",o:["عشرةَ","عشرُ","عشرَ","عشرةُ"],a:2},
+    // 66
+    {type:'mcq',q:"التشكيل الصحيح للعدد في جملة: 'قرأت ...... قصصٍ' (10 قصص):",o:["عَشَرَ","عَشْرَةَ","عَشْرَ","عَشَرَةَ"],a:2},
+    // 67
+    {type:'mcq',q:"حضر إلى المدرسة (7) ضيوف. الصيغة الصحيحة:",o:["سبعُ ضيوفٍ","سبعةَ ضيوفٍ","سبعةُ ضيوفٍ","سبعَ ضيوفٍ"],a:2},
+    // 68
+    {type:'mcq',q:"أكلنا (10) كعكات. الصيغة الصحيحة:",o:["عشرةَ كعكاتٍ","عشرُ كعكاتٍ","عشرَ كعكاتٍ","عشرةُ كعكاتٍ"],a:2},
+    // 69
+    {type:'mcq',q:"عندي أخ (1). الصيغة الصحيحة:",o:["واحدةٌ","أحدٌ","واحدٌ","إحدى"],a:2},
+    // 70
+    {type:'mcq',q:"عندي أختان (2). الصيغة الصحيحة:",o:["اثنان","اثنين","اثنتان","اثنتين"],a:2},
+    // 71
+    {type:'mcq',q:"في مكتبتي (15) كتابًا. الصيغة الصحيحة:",o:["خمسَ عشرةَ","خمسةَ عشرةَ","خمسةَ عشرَ","خمسَ عشرَ"],a:2},
+    // 72
+    {type:'mcq',q:"في مدرستنا (25) معلمًا. الصيغة الصحيحة:",o:["خمسٌ وعشرون","خمسةً وعشرين","خمسةٌ وعشرون","خمسًا وعشرين"],a:2},
+    // 73
+    {type:'mcq',q:"في قريتنا (13) مدرسةً. الصيغة الصحيحة:",o:["ثلاثةَ عشرَ","ثلاثَ عشرَ","ثلاثَ عشرةَ","ثلاثةَ عشرةَ"],a:2},
+    // 74
+    {type:'mcq',q:"معي (99) درهماً. الصيغة الصحيحة:",o:["تسعةٌ وتسعون","تسعاً وتسعين","تسعٌ وتسعون","تسعةً وتسعين"],a:0},
+    // 75
+    {type:'mcq',q:"في مدرستي (354) طالبًا. الصيغة الصحيحة:",o:["ثلاثمائةٍ وأربعةٌ وخمسون","ثلاثمئةٍ وأربعٌ وخمسون","ثلاثمئةٍ وأربعةٌ وخمسون","ثلاثمائةٍ وأربعٌ وخمسون"],a:2},
+    // 76
+    {type:'mcq',q:"نجح (11) طالبًا. الصياغة الصحيحة:",o:["إحدى عشرةَ","أحدَ عشرةَ","أحدَ عشرَ","إحدى عشرَ"],a:2},
+    // 77
+    {type:'mcq',q:"فازت (11) طالبةً. الصياغة الصحيحة:",o:["أحدَ عشرَ","إحدى عشرَ","إحدى عشرةَ","أحدَ عشرةَ"],a:2},
+    // 78
+    {type:'mcq',q:"فاز (12) طالبًا. الصياغة الصحيحة:",o:["اثنتا عشرةَ","اثني عشرَ","اثنا عشرَ","اثنتي عشرةَ"],a:2},
+    // 79
+    {type:'mcq',q:"فازت (12) طالبةً. الصياغة الصحيحة:",o:["اثنا عشرَ","اثنتي عشرةَ","اثنتا عشرةَ","اثني عشرَ"],a:2},
+    // 80
+    {type:'mcq',q:"في الشارع (40) سيارةً. الصياغة الصحيحة:",o:["أربعين سيارةً","أربعُون سيارةٍ","أربعون سيارةً","أربعِين سيارةٍ"],a:2},
+    // 81
+    {type:'mcq',q:"رأيت (20) أسدًا. الصياغة الصحيحة:",o:["عشرون أسدًا","عشرين أسدٍ","عشرين أسدًا","عشرون أسدٍ"],a:2},
+    // 82
+    {type:'tf',q:"العدد (8) إذا كان المعدود مؤنثاً يكتب 'ثماني' (مثل: ثماني طالبات). (صواب أم خطأ)",a:!0,exp:"صواب؛ تقول: ثماني طالباتٍ (بإثبات الياء)."},
+    // 83
+    {type:'tf',q:"العدد 'أحد عشر' يطابق المعدود تذكيراً وتأنيثاً في جزأيه. (صواب أم خطأ)",a:!0,exp:"صواب؛ العددان 11 و12 يطابقان في الجزأين."},
+    // 84
+    {type:'tf',q:"ألفاظ العقود (20-90) تعرب إعراب جمع المذكر السالم. (صواب أم خطأ)",a:!0,exp:"صواب؛ ترفع بالواو وتنصب وتجر بالياء."},
+    // 85
+    {type:'tf',q:"العدد (1000) يعرب حسب موقعه في الجملة. (صواب أم خطأ)",a:!0,exp:"صواب؛ مثل: اشتريتُ ألفَ كتابٍ."},
+    // 86
+    {type:'tf',q:"تمييز الأعداد من (11-99) يكون مفرداً منصوباً. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: أحد عشر كوكباً."},
+    // 87
+    {type:'tf',q:"العدد (3) يخالف المعدود في التذكير والتأنيث، وتمييزه جمع مجرور. (صواب أم خطأ)",a:!0,exp:"صواب؛ تقول: ثلاثةُ رجالٍ، ثلاثُ طالباتٍ."},
+    // 88
+    {type:'tf',q:"العدد (11) مع كلمة (كوكباً) في القرآن كتب هكذا: (أحدَ عشرَ كوكباً). (صواب أم خطأ)",a:!0,exp:"صواب؛ ورد في سورة يوسف."},
+    // 89
+    {type:'mcq',q:"التمييز في جملة: (في المدرسة ثلاثون فصلاً) هو:",o:["فصلٍ (مجرور)","فصلٌ (مرفوع)","فصلاً (منصوب)","فصولاً (جمع)"],a:2},
+    // 90
+    {type:'tf',q:"العدد (7) يخالف المعدود في التذكير والتأنيث. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: سبعة رجال، سبع نساء."},
+    // 91
+    {type:'mcq',q:"الصيغة الصحيحة للعدد (80) مع كلمة (سنة) هي:",o:["ثمانين سنةً","ثمانون سنةٍ","ثمانون سنةً","ثمانين سنةٍ"],a:2},
+    // 92
+    {type:'tf',q:"العدد (اثنا عشر) يطابق المعدود في الجزأين. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: اثنا عشر رجلاً، اثنتا عشرة امرأة."},
+    // 93
+    {type:'tf',q:"تمييز العدد (100) يكون مفرداً مجروراً. (صواب أم خطأ)",a:!0,exp:"صواب؛ مئةُ كتابٍ."},
+    // 94
+    {type:'mcq',q:"العدد (تسع وتسعون) مع المعدود المؤنث يكتب:",o:["تسعةٌ وتسعون","تسعاً وتسعين","تسعٌ وتسعون","تسعةً وتسعين"],a:2},
+    // 95
+    {type:'tf',q:"في جملة (قرأت أحد عشر كتاباً) كلمة (كتاباً) تعرب تمييزاً منصوباً. (صواب أم خطأ)",a:!0,exp:"صواب؛ تمييز العدد 11 منصوب."},
+    // 96
+    {type:'tf',q:"العدد (خمسة عشر) مبني على فتح الجزأين. (صواب أم خطأ)",a:!0,exp:"صواب؛ الأعداد المركبة من 11 إلى 19 مبنية."},
+    // 97
+    {type:'mcq',q:"الصيغة الصحيحة للعدد (88) مع كلمة (طالب) هي:",o:["ثمان وثمانون طالباً","ثمانية وثمانين طالباً","ثمانية وثمانون طالباً","ثمان وثمانين طالباً"],a:2},
+    // 98
+    {type:'tf',q:"الأعداد من (3 إلى 10) تمييزها مفرد منصوب. (صواب أم خطأ)",a:!1,exp:"خطأ؛ تمييزها جمع مجرور: ثلاثة رجالٍ."},
+    // 99
+    {type:'tf',q:"العدد (20) يعرب إعراب جمع المذكر السالم. (صواب أم خطأ)",a:!0,exp:"صواب؛ ألفاظ العقود ترفع بالواو وتنصب وتجر بالياء."},
+    // 100
+    {type:'mcq',q:"العدد (12) يكتب هكذا مع المعدود المؤنث:",o:["اثنا عشر","اثنتي عشرة","اثنتا عشرة","اثني عشر"],a:2},
+    // 101
+    {type:'mcq',q:"تمييز العدد (90) في جملة: (في المكتبة تسعون كتاباً) هو:",o:["كتابٍ (مجرور)","كتابٌ (مرفوع)","كتاباً (منصوب)","كتباً (جمع)"],a:2},
+    // 102
+    {type:'mcq',q:"الصيغة الصحيحة للعدد (16) مع كلمة (مدرسة) هي:",o:["ستة عشر مدرسةً","ستة عشرة مدرسةً","ست عشرة مدرسةً","ست عشر مدرسةً"],a:2},
+    // 103
+    {type:'tf',q:"العدد (واحد) يطابق المعدود في التذكير والتأنيث. (صواب أم خطأ)",a:!0,exp:"صواب؛ نقول: واحد رجل، واحدة امرأة."},
+    // 104
+    {type:'tf',q:"في قوله تعالى: (تِلْكَ عَشَرَةٌ كَامِلَةٌ) كلمة (عشرة) تعرب خبراً. (صواب أم خطأ)",a:!0,exp:"صواب؛ (عشرة) خبر مرفوع."},
+    // 105
+    {type:'mcq',q:"العدد (50) مع كلمة (قصة) يكتب:",o:["خمسين قصةً","خمسون قصةٍ","خمسون قصةً","خمسين قصةٍ"],a:2},
+    // 106
+    {type:'mcq',q:"العدد (19) مع المعدود المذكر يكتب:",o:["تسع عشرة","تسعة عشرة","تسعة عشر","تسع عشر"],a:2}
+    ];
+
+    // ========== متغيرات اللعبة ==========
+    let questions = [...originalQuestions];
+    let currentQuestions = [];
+    let gameMode = 'full';
+    let friendMode = { player1: { score: 0, lives: 3 }, player2: { score: 0, lives: 3 }, currentPlayer: 1 };
+    let i=0, s=0, answered=false, timer, audioCtx=null;
+    let lives = 3;
+    let timerEnabled = false;
+    let questionTimer, timeLeft, timerInterval;
+    let difficultyTime = 20;
+    let soundEnabled = true;
+    let correctCount = 0, wrongCount = 0, skipCount = 0;
+    let gameStartTime = 0;
+    const masterMessages = ["بالتركيز توصل للقمة!", "أنت بطل النحو اليوم!", "غلطة مش نهاية العالم، كمل!", "رائع! استمر في التقدم!", "النحو سهل بالممارسة!", "أنت على الطريق الصحيح!", "تحدى نفسك واكسب!"];
+
+    const totalQuestions = () => currentQuestions.length;
+    const gameDiv = document.getElementById('game');
+    const endDiv = document.getElementById('end');
+    const startDiv = document.getElementById('start');
+    const heartsDisplay = document.getElementById('heartsDisplay');
+    const timerContainer = document.getElementById('timerContainer');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerBar = document.getElementById('timerBar');
+    const timerCheckbox = document.getElementById('timerCheckbox');
+    const difficultyContainer = document.getElementById('difficultyContainer');
+    const totalQSpan = document.getElementById('totalQ');
+    const playerTurnIndicator = document.getElementById('playerTurnIndicator');
+
+    // تحميل لوحة الشرف
+    let leaderboard = JSON.parse(localStorage.getItem('arabicLeaderboard')) || [];
+    updateLeaderboardDisplay();
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register("data:application/javascript,self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',()=>clients.claim());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))))");
+      });
+    }
+
+    // الأصوات والموسيقى
+    function initAudio(){
+        if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)}catch(e){}
+    }
+    function playSound(type){
+        if(!soundEnabled) return;
+        try{
+            if(!audioCtx)initAudio();
+            if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+            if(audioCtx){
+                let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+                osc.connect(gain);gain.connect(audioCtx.destination);
+                if(type==='correct'){osc.frequency.value=880;gain.gain.setValueAtTime(.3,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.2);osc.start();osc.stop(audioCtx.currentTime+.2)}
+                else if(type==='wrong'){osc.frequency.value=440;gain.gain.setValueAtTime(.3,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.25);osc.start();osc.stop(audioCtx.currentTime+.25)}
+                else if(type==='countdown'){osc.frequency.value=600;gain.gain.setValueAtTime(.2,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.1);osc.start();osc.stop(audioCtx.currentTime+.1)}
+                else if(type==='heart'){osc.frequency.value=330;gain.gain.setValueAtTime(.3,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.3);osc.start();osc.stop(audioCtx.currentTime+.3);}
+                else if(type==='skip'){osc.frequency.value=550;gain.gain.setValueAtTime(.2,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.15);osc.start();osc.stop(audioCtx.currentTime+.15);}
+            }
+        }catch(e){}
+    }
+    function toggleSound(){
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundToggle').innerHTML = soundEnabled ? '🔊' : '🔇';
+    }
+    window.toggleSound = toggleSound;
+
+    // رسائل المستر
+    function showMasterMessage(){
+        const msgDiv = document.getElementById('masterMessage');
+        const randomMsg = masterMessages[Math.floor(Math.random() * masterMessages.length)];
+        msgDiv.innerHTML = randomMsg;
+        msgDiv.style.display = 'block';
+        setTimeout(() => msgDiv.style.display = 'none', 2500);
+    }
+    window.showMasterMessage = showMasterMessage;
+
+    // ضبط وضع اللعبة
+    function setGameMode(mode){
+        gameMode = mode;
+        document.querySelectorAll('#fullChallengeBtn, #quickChallengeBtn, #friendChallengeBtn').forEach(b=>b.classList.remove('active-mode'));
+        if(mode==='full') document.getElementById('fullChallengeBtn').classList.add('active-mode');
+        else if(mode==='quick') document.getElementById('quickChallengeBtn').classList.add('active-mode');
+        else document.getElementById('friendChallengeBtn').classList.add('active-mode');
+    }
+    window.setGameMode = setGameMode;
+
+    // خلط الأسئلة
+    function shuffleQuestions(){
+        if(gameMode==='quick'){
+            const shuffled = [...questions].sort(()=>Math.random()-0.5);
+            currentQuestions = shuffled.slice(0, 30);
+        } else {
+            currentQuestions = [...questions];
+            for(let i=currentQuestions.length-1;i>0;i--){
+                const j = Math.floor(Math.random()*(i+1));
+                [currentQuestions[i],currentQuestions[j]]=[currentQuestions[j],currentQuestions[i]];
+            }
+        }
+        alert('تم خلط الأسئلة بنجاح!');
+    }
+    window.shuffleQuestions = shuffleQuestions;
+    
+    function resetQuestions(){
+        if(gameMode==='quick'){
+            const shuffled = [...questions].sort(()=>Math.random()-0.5);
+            currentQuestions = shuffled.slice(0, 30);
+        } else {
+            currentQuestions = [...questions];
+        }
+    }
+
+    function updateHearts(){
+        let str='';
+        const currentLives = (gameMode==='friend') ? (friendMode.currentPlayer===1 ? friendMode.player1.lives : friendMode.player2.lives) : lives;
+        for(let h=0;h<3;h++) str+=(h<currentLives)?'❤️':'🖤';
+        heartsDisplay.innerText=str;
+    }
+
+    function startCountdown(){
+        initAudio();
+        if(gameMode==='friend'){
+            friendMode = { player1: { score: 0, lives: 3 }, player2: { score: 0, lives: 3 }, currentPlayer: 1 };
+            playerTurnIndicator.style.display = 'block';
+            playerTurnIndicator.innerText = 'دور اللاعب 1';
+        } else {
+            playerTurnIndicator.style.display = 'none';
+        }
+        resetQuestions();
+        startDiv.style.display="none";
+        
+        let cd=document.createElement("div");cd.id="countdown-screen";
+        cd.innerHTML = `
+            <img class="countdown-logo" src="https://i.ibb.co/wNzXD83n/1775910767553.png" alt="شعار مستر أحمد السمرى">
+            <div class="countdown-name">مستر أحمد السمرى</div>
+            <div class="countdown-number" id="cd-num">3</div>
+        `;
+        document.body.appendChild(cd);let num=3;
+        let int=setInterval(()=>{
+            num--;
+            if(num>0){document.getElementById("cd-num").innerText=num;playSound('countdown');}
+            else{clearInterval(int);document.body.removeChild(cd);startGame();}
+        },800);
+    }
+    window.startCountdown = startCountdown;
+
+    function startGame(){
+        startDiv.style.display="none"; gameDiv.style.display="block"; endDiv.style.display="none";
+        timerEnabled = timerCheckbox.checked;
+        timerContainer.style.display = timerEnabled?'block':'none';
+        i=0; s=0; lives=3; correctCount=0; wrongCount=0; skipCount=0; gameStartTime=Date.now();
+        if(gameMode==='friend'){
+            friendMode.player1.score = 0; friendMode.player2.score = 0;
+            friendMode.player1.lives = 3; friendMode.player2.lives = 3;
+            friendMode.currentPlayer = 1;
+            playerTurnIndicator.innerText = 'دور اللاعب 1';
+        }
+        document.getElementById("score").innerText="0";
+        totalQSpan.innerText = totalQuestions();
+        updateHearts();
+        loadQuestion();
+    }
+
+    function clearTimers(){
+        if(timer)clearTimeout(timer);
+        if(timerInterval)clearInterval(timerInterval);
+        timer=null; timerInterval=null;
+    }
+
+    function startQuestionTimer(){
+        if(!timerEnabled)return;
+        timeLeft = difficultyTime;
+        timerDisplay.innerText=timeLeft;
+        timerBar.style.width='100%';
+        timerInterval=setInterval(()=>{
+            timeLeft--;
+            timerDisplay.innerText=timeLeft;
+            timerBar.style.width=(timeLeft/difficultyTime*100)+'%';
+            if(timeLeft<=0){
+                clearInterval(timerInterval);
+                timerInterval=null;
+                if(!answered){
+                    answered=true;
+                    disableOptions();
+                    playSound('wrong');
+                    handleWrongAnswer('⏰ انتهى الوقت!', true);
+                }
+            }
+        },1000);
+    }
+
+    function disableOptions(){
+        document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+        let bt=document.getElementById("btnTrue"),bf=document.getElementById("btnFalse");
+        if(bt){bt.disabled=true;bf.disabled=true;}
+    }
+
+    function handleWrongAnswer(msg, fromTimer=false){
+        if(gameMode==='friend'){
+            if(friendMode.currentPlayer===1) friendMode.player1.lives--; else friendMode.player2.lives--;
+            updateHearts();
+            const currentLives = friendMode.currentPlayer===1 ? friendMode.player1.lives : friendMode.player2.lives;
+            if(currentLives<=0){
+                if(friendMode.currentPlayer===1){
+                    friendMode.currentPlayer=2;
+                    playerTurnIndicator.innerText = 'دور اللاعب 2';
+                    i=0;
+                    currentQuestions = [...questions].sort(()=>Math.random()-0.5).slice(0, totalQuestions());
+                    updateHearts();
+                    loadQuestion();
+                    return;
+                } else {
+                    endGame(); return;
+                }
+            }
+        } else {
+            lives--;
+            updateHearts();
+            if(lives<=0){ endGame(); return; }
+        }
+        wrongCount++;
+        playSound('heart');
+        document.getElementById("msg").innerHTML=msg;
+        document.getElementById("msg").style.color="#e74c3c";
+        clearTimers();
+        timer=setTimeout(()=>{ i++; if(i<totalQuestions()) loadQuestion(); else endGame(); },2000);
+    }
+
+    function skipQuestion(){
+        if(answered) return;
+        if(gameMode==='friend'){
+            if(friendMode.currentPlayer===1) { friendMode.player1.lives--; if(friendMode.player1.lives<=0){ friendMode.currentPlayer=2; playerTurnIndicator.innerText='دور اللاعب 2'; i=0; currentQuestions = [...questions].sort(()=>Math.random()-0.5).slice(0, totalQuestions()); updateHearts(); loadQuestion(); return; } }
+            else { friendMode.player2.lives--; if(friendMode.player2.lives<=0){ endGame(); return; } }
+            updateHearts();
+        } else {
+            lives--; updateHearts();
+            if(lives<=0){ endGame(); return; }
+        }
+        answered=true; skipCount++;
+        clearTimers(); disableOptions(); playSound('skip');
+        document.getElementById("msg").innerHTML="⏭️ تم تخطي السؤال. استهلكت قلباً.";
+        document.getElementById("msg").style.color="#ff9800";
+        timer=setTimeout(()=>{ i++; if(i<totalQuestions()) loadQuestion(); else endGame(); },1500);
+    }
+    window.skipQuestion = skipQuestion;
+
+    function loadQuestion(){
+        clearTimers(); answered=false;
+        let q = currentQuestions[i];
+        document.getElementById("qnum").innerText=i+1;
+        document.getElementById("q").innerText=q.q;
+        document.getElementById("msg").innerHTML="";
+        document.getElementById("bar").style.width=(i/totalQuestions()*100)+"%";
+        let optsDiv=document.getElementById("opts"),tfDiv=document.getElementById("tf-container");
+        if(q.type==='mcq'){
+            optsDiv.style.display="block"; tfDiv.style.display="none"; optsDiv.innerHTML="";
+            q.o.forEach((opt,idx)=>{
+                let btn=document.createElement("button"); btn.className="opt"; btn.innerText=opt;
+                btn.onclick=()=>checkMCQ(idx); optsDiv.appendChild(btn);
+            });
+        }else{
+            optsDiv.style.display="none"; tfDiv.style.display="flex";
+            let bt=document.getElementById("btnTrue"),bf=document.getElementById("btnFalse");
+            bt.disabled=false; bf.disabled=false;
+            bt.classList.remove("correct","wrong"); bf.classList.remove("correct","wrong");
+            bt.style.background="#2c3e50"; bf.style.background="#2c3e50";
+        }
+        startQuestionTimer();
+    }
+
+    function checkMCQ(sel){
+        if(answered)return;
+        answered=true; clearTimers();
+        let q=currentQuestions[i],isCorrect=(sel===q.a);
+        let allOpts=document.querySelectorAll(".opt");
+        allOpts.forEach(b=>b.disabled=true);
+        allOpts[q.a].classList.add("correct");
+        if(!isCorrect){
+            allOpts[sel].classList.add("wrong");
+            handleWrongAnswer(`❌ إجابة خاطئة. الصواب: ${q.o[q.a]}`, false);
+        }else{
+            correctCount++;
+            if(gameMode==='friend'){ if(friendMode.currentPlayer===1) friendMode.player1.score+=5; else friendMode.player2.score+=5; s = friendMode.currentPlayer===1 ? friendMode.player1.score : friendMode.player2.score; }
+            else { s+=5; }
+            document.getElementById("score").innerText = (gameMode==='friend') ? (friendMode.currentPlayer===1 ? friendMode.player1.score : friendMode.player2.score) : s;
+            document.getElementById("msg").innerHTML="🎉✅ إجابة صحيحة! ممتاز!";
+            document.getElementById("msg").style.color="#2ecc71";
+            playSound('correct');
+            timer=setTimeout(()=>{ i++; if(i<totalQuestions()) loadQuestion(); else {
+                if(gameMode==='friend' && friendMode.currentPlayer===1){
+                    friendMode.currentPlayer=2;
+                    playerTurnIndicator.innerText = 'دور اللاعب 2';
+                    i=0;
+                    currentQuestions = [...questions].sort(()=>Math.random()-0.5).slice(0, totalQuestions());
+                    updateHearts();
+                    loadQuestion();
+                } else { endGame(); }
+            } },1800);
+        }
+    }
+
+    function checkTF(ans){
+        if(answered)return;
+        answered=true; clearTimers();
+        let q=currentQuestions[i],isCorrect=(ans===q.a);
+        let bt=document.getElementById("btnTrue"),bf=document.getElementById("btnFalse");
+        bt.disabled=true; bf.disabled=true;
+        (q.a?bt:bf).classList.add("correct");
+        if(!isCorrect){
+            (ans?bt:bf).classList.add("wrong");
+            handleWrongAnswer(`❌ إجابة خاطئة. ${q.exp||''}`, false);
+        }else{
+            correctCount++;
+            if(gameMode==='friend'){ if(friendMode.currentPlayer===1) friendMode.player1.score+=5; else friendMode.player2.score+=5; s = friendMode.currentPlayer===1 ? friendMode.player1.score : friendMode.player2.score; }
+            else { s+=5; }
+            document.getElementById("score").innerText = (gameMode==='friend') ? (friendMode.currentPlayer===1 ? friendMode.player1.score : friendMode.player2.score) : s;
+            document.getElementById("msg").innerHTML=`🎉✅ إجابة صحيحة! ${q.exp||''}`;
+            document.getElementById("msg").style.color="#2ecc71";
+            playSound('correct');
+            timer=setTimeout(()=>{ i++; if(i<totalQuestions()) loadQuestion(); else {
+                if(gameMode==='friend' && friendMode.currentPlayer===1){
+                    friendMode.currentPlayer=2;
+                    playerTurnIndicator.innerText = 'دور اللاعب 2';
+                    i=0;
+                    currentQuestions = [...questions].sort(()=>Math.random()-0.5).slice(0, totalQuestions());
+                    updateHearts();
+                    loadQuestion();
+                } else { endGame(); }
+            } },2200);
+        }
+    }
+    window.checkTF = checkTF;
+
+    function endGame(){
+        clearTimers();
+        gameDiv.style.display="none"; endDiv.style.display="block";
+        let max = totalQuestions()*5;
+        let finalScore = (gameMode==='friend') ? `لاعب1: ${friendMode.player1.score} - لاعب2: ${friendMode.player2.score}` : `${s} / ${max}`;
+        document.getElementById("final").innerText = finalScore;
+        let p = (gameMode==='friend') ? 0 : (s/max)*100;
+        let stars = (gameMode==='friend') ? '' : (p>=90?"⭐⭐⭐⭐⭐":p>=75?"⭐⭐⭐⭐":p>=60?"⭐⭐⭐":p>=40?"⭐⭐":"⭐");
+        document.getElementById("stars").innerHTML = stars;
+        
+        const timeTaken = Math.floor((Date.now() - gameStartTime)/1000);
+        const accuracy = (correctCount+wrongCount)>0 ? Math.round((correctCount/(correctCount+wrongCount))*100) : 0;
+        document.getElementById("gameStats").innerHTML = `
+            <strong>📊 إحصائيات التحدي:</strong><br>
+            ✅ إجابات صحيحة: ${correctCount}<br>
+            ❌ إجابات خاطئة: ${wrongCount}<br>
+            ⏭️ تم التخطي: ${skipCount}<br>
+            🎯 نسبة الدقة: ${accuracy}%<br>
+            ⏱️ الوقت المستغرق: ${Math.floor(timeTaken/60)}:${(timeTaken%60).toString().padStart(2,'0')}
+        `;
+        
+        let achHtml = '';
+        if(correctCount === totalQuestions()) achHtml += '🏅 النحوي الذهبي (بدون أخطاء) ';
+        if(timeTaken/totalQuestions() < 5) achHtml += '⚡ سريع البديهة ';
+        if(lives === 3 && gameMode!=='friend') achHtml += '❤️ قلب الأسد ';
+        if(correctCount >= 10) achHtml += '🎓 الباحث النحوي ';
+        document.getElementById('achievementsEarned').innerHTML = achHtml;
+    }
+
+    function saveScoreToLeaderboard(){
+        const name = document.getElementById('playerNameInput').value.trim();
+        if(!name) { alert('الرجاء إدخال اسمك'); return; }
+        const newEntry = {
+            name: name,
+            score: s,
+            mode: gameMode==='full'?'كامل':(gameMode==='quick'?'سريع':'صديق'),
+            date: new Date().toLocaleDateString('ar-EG')
+        };
+        leaderboard.push(newEntry);
+        leaderboard.sort((a,b)=>b.score - a.score);
+        leaderboard = leaderboard.slice(0,5);
+        localStorage.setItem('arabicLeaderboard', JSON.stringify(leaderboard));
+        updateLeaderboardDisplay();
+        alert('تم حفظ نتيجتك في لوحة الشرف!');
+        document.getElementById('playerNameInput').value = '';
+    }
+    window.saveScoreToLeaderboard = saveScoreToLeaderboard;
+
+    function updateLeaderboardDisplay(){
+        const list = document.getElementById('leaderboardList');
+        if(leaderboard.length===0){ list.innerHTML = 'لا توجد نتائج بعد. كن أول من يسجل!'; return; }
+        let html = '<ol style="padding-right:20px;">';
+        leaderboard.forEach(e=>{ html += `<li>${e.name} - ${e.score} نقطة (${e.mode}) - ${e.date}</li>`; });
+        html += '</ol>';
+        list.innerHTML = html;
+    }
+
+    function shareResult(){
+        const text = `أنا أنهيت تحدي العدد 🏆 وحصلت على ${s} نقطة! هل تقدر تتغلب علي؟ جرب التطبيق: ${window.location.href}`;
+        if(navigator.share){ navigator.share({title:'تحدي العدد', text:text}); }
+        else { prompt('انسخ الرابط للمشاركة:', window.location.href); }
+    }
+    window.shareResult = shareResult;
+
+    function resetToStart(){
+        clearTimers();
+        gameDiv.style.display = 'none';
+        endDiv.style.display = 'none';
+        startDiv.style.display = 'block';
+        document.getElementById('teacherPanel').style.display = 'none';
+        i=0; s=0; lives=3; answered=false;
+        document.getElementById('score').innerText = '0';
+        updateHearts();
+        currentQuestions = [...questions];
+        totalQSpan.innerText = totalQuestions();
+        document.getElementById('bar').style.width = '0%';
+        timerCheckbox.checked = false;
+        difficultyContainer.style.display = 'none';
+        document.querySelectorAll('.difficulty-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelector('.difficulty-btn[data-time="20"]').classList.add('active');
+        difficultyTime = 20;
+        updateLeaderboardDisplay();
+    }
+    window.resetToStart = resetToStart;
+
+    function toggleTeacherPanel(){
+        let panel = document.getElementById('teacherPanel');
+        if(panel.style.display==='none'){
+            let html='<h3>📚 جميع الأسئلة والإجابات</h3>';
+            questions.forEach((q,idx)=>{
+                html+=`<p><strong>${idx+1}- ${q.q}</strong><br>`;
+                if(q.type==='mcq'){
+                    html+=`الخيارات: ${q.o.join(' | ')}<br>✅ الإجابة: ${q.o[q.a]}`;
+                }else{
+                    html+=`✅ الإجابة: ${q.a?'صواب':'خطأ'} - ${q.exp||''}`;
+                }
+                html+='</p>';
+            });
+            panel.innerHTML=html;
+            panel.style.display='block';
+        }else{ panel.style.display='none'; }
+    }
+    window.toggleTeacherPanel = toggleTeacherPanel;
+
+    function openRulesModal() { document.getElementById('rulesModal').style.display = 'flex'; }
+    window.openRulesModal = openRulesModal;
+    function closeRulesModal() { document.getElementById('rulesModal').style.display = 'none'; }
+    window.closeRulesModal = closeRulesModal;
+
+    // تهيئة الأحداث بعد تحميل DOM
+    document.addEventListener('DOMContentLoaded', function(){
+        timerCheckbox.addEventListener('change', ()=>{
+            difficultyContainer.style.display = timerCheckbox.checked?'block':'none';
+        });
+        document.querySelectorAll('.difficulty-btn').forEach(btn=>{
+            btn.addEventListener('click', function(){
+                document.querySelectorAll('.difficulty-btn').forEach(b=>b.classList.remove('active'));
+                this.classList.add('active');
+                difficultyTime = parseInt(this.dataset.time);
+            });
+        });
+        
+        resetQuestions();
+        totalQSpan.innerText = totalQuestions();
+        updateLeaderboardDisplay();
+    });
+})();
+</script>
+</body>
+</html>
